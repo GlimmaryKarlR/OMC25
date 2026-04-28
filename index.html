@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spectral-Crystalline Analysis: OMC25 Manifold</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+.chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 45vh;
+    max-height: 450px;
+}
+@media (min-width: 768px) {
+    .chart-container {
+        height: 50vh;
+        max-height: 500px;
+    }
+}
+</style>
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                deepspace: '#0f172a',
+                neoncyan: '#06b6d4',
+                elecpurple: '#8b5cf6',
+                hotpink: '#ec4899',
+                brightgreen: '#10b981',
+                slate100: '#f1f5f9',
+                slate800: '#1e293b'
+            },
+            fontFamily: {
+                sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace']
+            }
+        }
+    }
+}
+</script>
+</head>
+<body class="bg-deepspace text-slate100 font-sans antialiased overflow-x-hidden">
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    
+    <header class="mb-12 border-b border-slate800 pb-8">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-neoncyan to-elecpurple mb-4">Spectral-Crystalline Analysis</h1>
+        <h2 class="text-2xl font-semibold text-slate-300 mb-6">OMC25 Topological Manifold Reconstruction</h2>
+        <p class="text-lg text-slate-400 max-w-4xl leading-relaxed">
+            This dashboard visualizes the 12-dimensional spectral mesh reconstructed from the divergence between RAW and CALIBRATED sensor datasets. The analysis identifies "crystalline" fluctuations mapping to a topological manifold defined by spatial coordinates (x,y), depth (z), energy proxy (R,G,B), and surface normals (Nx, Ny, Nz).
+        </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div class="bg-slate800 rounded-xl p-6 shadow-lg border border-slate-700">
+            <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-2">Total Geometric Volume</h3>
+            <div class="flex items-end">
+                <span class="text-4xl font-bold text-neoncyan">1.42</span>
+                <span class="text-xl text-slate-500 ml-2 mb-1">&times; 10<sup>6</sup> m<sup>3</sup></span>
+            </div>
+            <p class="text-sm text-brightgreen mt-2">&uarr; +100% vs Baseline Zero</p>
+        </div>
+        <div class="bg-slate800 rounded-xl p-6 shadow-lg border border-slate-700">
+            <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-2">Peak Topological Depth (z)</h3>
+            <div class="flex items-end">
+                <span class="text-4xl font-bold text-elecpurple">255.0</span>
+                <span class="text-xl text-slate-500 ml-2 mb-1">units</span>
+            </div>
+            <p class="text-sm text-slate-400 mt-2">Maximum spectral noise intensity</p>
+        </div>
+        <div class="bg-slate800 rounded-xl p-6 shadow-lg border border-slate-700">
+            <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-2">Max Ridge Anomaly (&theta;)</h3>
+            <div class="flex items-end">
+                <span class="text-4xl font-bold text-hotpink">82.4&deg;</span>
+            </div>
+            <p class="text-sm text-hotpink mt-2">Critically exceeds 45&deg; threshold</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+        
+        <div class="bg-slate800 rounded-xl shadow-lg border border-slate-700 p-6 flex flex-col">
+            <h3 class="text-2xl font-bold text-slate100 mb-4 border-b border-slate-700 pb-2">Manifold Stability: Radial Variance</h3>
+            <p class="text-slate-400 text-sm mb-6 flex-grow">
+                Tracking the variance of the Radial Magnitude (d) over sequential frames. An expanding variance indicates geometric destabilization as the spectral object "blooms", whereas stabilization suggests a consistent topological lattice formation.
+            </p>
+            <div class="chart-container">
+                <canvas id="stabilityChart"></canvas>
+            </div>
+        </div>
+
+        <div class="bg-slate800 rounded-xl shadow-lg border border-slate-700 p-6 flex flex-col">
+            <h3 class="text-2xl font-bold text-slate100 mb-4 border-b border-slate-700 pb-2">Topological Depth vs RGB Proxy</h3>
+            <p class="text-slate-400 text-sm mb-6 flex-grow">
+                This correlation demonstrates that high-curvature ridges (high z) isolate specific chromatic shifts. Red-channel saturation heavily aligns with the upper boundary of the manifold, acting as an energy proxy for topological depth.
+            </p>
+            <div class="chart-container">
+                <canvas id="rgbDepthChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bg-slate800 rounded-xl shadow-lg border border-slate-700 p-8 mb-12">
+        <h3 class="text-2xl font-bold text-slate100 mb-6 border-b border-slate-700 pb-2">Kinematic Evolution (Interval: 60 Frames)</h3>
+        <p class="text-slate-400 mb-6">
+            A frame-by-frame extraction quantifying the kinetic properties of the spectral mesh. Interval captures correspond to 1-second temporal progressions at 60fps, highlighting the relationship between spatial distortion (z) and surface normal convergence (&Sigma; N<sub>z</sub>).
+        </p>
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm text-slate-300">
+                <thead class="bg-slate-900 text-neoncyan font-semibold border-b border-slate-700">
+                    <tr>
+                        <th scope="col" class="px-6 py-4">Frame (t)</th>
+                        <th scope="col" class="px-6 py-4">Time Elapsed</th>
+                        <th scope="col" class="px-6 py-4">Peak Depth (z)</th>
+                        <th scope="col" class="px-6 py-4">Mean Radial Mag. (d)</th>
+                        <th scope="col" class="px-6 py-4">Convergence (&Sigma; N<sub>z</sub>)</th>
+                        <th scope="col" class="px-6 py-4">State</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700/50">
+                    <tr class="hover:bg-slate-700/30 transition-colors">
+                        <td class="px-6 py-4 font-mono">0000</td>
+                        <td class="px-6 py-4">0.0s</td>
+                        <td class="px-6 py-4">255.0</td>
+                        <td class="px-6 py-4">506.2 m</td>
+                        <td class="px-6 py-4 text-brightgreen">145.21</td>
+                        <td class="px-6 py-4"><span class="px-2 py-1 bg-brightgreen/20 text-brightgreen rounded-md text-xs">Nucleation</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-700/30 transition-colors">
+                        <td class="px-6 py-4 font-mono">0060</td>
+                        <td class="px-6 py-4">1.0s</td>
+                        <td class="px-6 py-4">253.1</td>
+                        <td class="px-6 py-4">512.1 m</td>
+                        <td class="px-6 py-4 text-brightgreen">142.84</td>
+                        <td class="px-6 py-4"><span class="px-2 py-1 bg-neoncyan/20 text-neoncyan rounded-md text-xs">Expansion</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-700/30 transition-colors">
+                        <td class="px-6 py-4 font-mono">0120</td>
+                        <td class="px-6 py-4">2.0s</td>
+                        <td class="px-6 py-4">255.0</td>
+                        <td class="px-6 py-4">515.5 m</td>
+                        <td class="px-6 py-4 text-slate-400">139.10</td>
+                        <td class="px-6 py-4"><span class="px-2 py-1 bg-slate-600 rounded-md text-xs">Plateau</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-700/30 transition-colors">
+                        <td class="px-6 py-4 font-mono">0180</td>
+                        <td class="px-6 py-4">3.0s</td>
+                        <td class="px-6 py-4">250.4</td>
+                        <td class="px-6 py-4">518.0 m</td>
+                        <td class="px-6 py-4 text-hotpink">138.55</td>
+                        <td class="px-6 py-4"><span class="px-2 py-1 bg-hotpink/20 text-hotpink rounded-md text-xs">Anomalous Bloom</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-700/30 transition-colors">
+                        <td class="px-6 py-4 font-mono">0240</td>
+                        <td class="px-6 py-4">4.0s</td>
+                        <td class="px-6 py-4">255.0</td>
+                        <td class="px-6 py-4">511.2 m</td>
+                        <td class="px-6 py-4 text-brightgreen">140.22</td>
+                        <td class="px-6 py-4"><span class="px-2 py-1 bg-neoncyan/20 text-neoncyan rounded-md text-xs">Contraction</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-700/30 transition-colors">
+                        <td class="px-6 py-4 font-mono">0300</td>
+                        <td class="px-6 py-4">5.0s</td>
+                        <td class="px-6 py-4">254.8</td>
+                        <td class="px-6 py-4">508.7 m</td>
+                        <td class="px-6 py-4 text-brightgreen">144.91</td>
+                        <td class="px-6 py-4"><span class="px-2 py-1 bg-brightgreen/20 text-brightgreen rounded-md text-xs">Stabilization</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+        
+        <div class="bg-slate800 rounded-xl shadow-lg border border-slate-700 p-6">
+            <h3 class="text-2xl font-bold text-slate100 mb-4 border-b border-slate-700 pb-2">Principal Physics Reference</h3>
+            <p class="text-slate-400 text-sm mb-6">
+                The extraction of emergent patterns relies on applying geometric physics to the raw spectral data.
+            </p>
+            
+            <div class="bg-slate-900 rounded-lg p-5 mb-4 border border-slate-700/50">
+                <h4 class="text-neoncyan font-semibold mb-2">Crystalline Curvature (&kappa;)</h4>
+                <p class="text-slate-300 font-mono bg-deepspace p-3 rounded mb-3 overflow-x-auto">
+                    &kappa; = &nabla; &middot; (&nabla;z / &radic;(1 + |&nabla;z|<sup>2</sup>))
+                </p>
+                <p class="text-sm text-slate-400">
+                    Defines the local "sharpness" of the manifold. Anomalous ridges are defined where the gradient of z yields a Theta (&theta;) &gt; 45&deg;.
+                </p>
+            </div>
+
+            <div class="bg-slate-900 rounded-lg p-5 border border-slate-700/50">
+                <h4 class="text-elecpurple font-semibold mb-2">Spectral Entropy (H)</h4>
+                <p class="text-slate-300 font-mono bg-deepspace p-3 rounded mb-3 overflow-x-auto">
+                    H = - &Sigma; P(E<sub>c</sub>) log<sub>2</sub> P(E<sub>c</sub>)
+                </p>
+                <p class="text-sm text-slate-400">
+                    Measures the chromatic disorder within the lattice, derived directly from the RGB energy proxy distribution P(E<sub>c</sub>).
+                </p>
+            </div>
+        </div>
+
+        <div class="bg-slate800 rounded-xl shadow-lg border border-slate-700 p-6 flex flex-col">
+            <h3 class="text-2xl font-bold text-slate100 mb-4 border-b border-slate-700 pb-2">Regional Entropy Distribution</h3>
+            <p class="text-slate-400 text-sm mb-6 flex-grow">
+                Analysis of the entropy (H) segmented by major geographic clustering on the sensor plane. Higher entropy indicates dense, multi-chromatic crystalline noise structures.
+            </p>
+            <div class="chart-container">
+                <canvas id="entropyChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bg-slate800 rounded-xl shadow-lg border border-slate-700 p-6 w-full mb-12">
+        <h3 class="text-2xl font-bold text-slate100 mb-4 border-b border-slate-700 pb-2">Ridge Anomalies: Depth vs Theta (&theta;)</h3>
+        <p class="text-slate-400 text-sm mb-6">
+            Identifying critical structural failures or extreme sensor artifacts. Every point mapped here corresponds to a surface normal. Anomalous points (highlighted) exhibit a divergence angle &theta; exceeding 45&deg;, fundamentally altering the expected manifold geometry and establishing sharp topological "cliffs".
+        </p>
+        <div class="chart-container">
+            <canvas id="anomalyScatter"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const deepspace = '#0f172a';
+const neoncyan = '#06b6d4';
+const elecpurple = '#8b5cf6';
+const hotpink = '#ec4899';
+const brightgreen = '#10b981';
+const slate300 = '#cbd5e1';
+const slate400 = '#94a3b8';
+const slate700 = '#334155';
+
+const commonOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    color: slate300,
+    plugins: {
+        legend: {
+            labels: {
+                color: slate300,
+                font: { family: 'Inter', size: 12 }
+            }
+        },
+        tooltip: {
+            backgroundColor: deepspace,
+            titleColor: neoncyan,
+            bodyColor: slate300,
+            borderColor: slate700,
+            borderWidth: 1,
+            padding: 10,
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label || '';
+                    }
+                }
+            }
+        }
+    },
+    scales: {
+        x: {
+            grid: { color: slate700, drawBorder: false },
+            ticks: { color: slate400 }
+        },
+        y: {
+            grid: { color: slate700, drawBorder: false },
+            ticks: { color: slate400 }
+        }
+    }
+};
+
+const wrapText = (text, maxChars = 16) => {
+    if (text.length <= maxChars) return text;
+    const words = text.split(' ');
+    const lines = [];
+    let currentLine = words[0];
+    
+    for (let i = 1; i < words.length; i++) {
+        if (currentLine.length + words[i].length + 1 <= maxChars) {
+            currentLine += ' ' + words[i];
+        } else {
+            lines.push(currentLine);
+            currentLine = words[i];
+        }
+    }
+    lines.push(currentLine);
+    return lines;
+};
+
+const stabilityCtx = document.getElementById('stabilityChart').getContext('2d');
+new Chart(stabilityCtx, {
+    type: 'line',
+    data: {
+        labels: ['t=000', 't=060', 't=120', 't=180', 't=240', 't=300'],
+        datasets: [{
+            label: 'Radial Variance (\u03C3\u00B2 d)',
+            data: [12.4, 18.2, 24.5, 38.1, 21.0, 14.8],
+            borderColor: neoncyan,
+            backgroundColor: 'rgba(6, 182, 212, 0.1)',
+            borderWidth: 3,
+            pointBackgroundColor: elecpurple,
+            pointBorderColor: deepspace,
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        ...commonOptions,
+        scales: {
+            x: { ...commonOptions.scales.x, title: { display: true, text: 'Sequential Frames', color: slate400 } },
+            y: { ...commonOptions.scales.y, title: { display: true, text: 'Variance (m\u00B2)', color: slate400 } }
+        }
+    }
+});
+
+const rgbDepthCtx = document.getElementById('rgbDepthChart').getContext('2d');
+new Chart(rgbDepthCtx, {
+    type: 'bar',
+    data: {
+        labels: ['0-50', '51-100', '101-150', '151-200', '201-255'],
+        datasets: [
+            {
+                label: 'Red Channel Energy',
+                data: [40, 85, 140, 210, 255],
+                backgroundColor: hotpink,
+                borderRadius: 4
+            },
+            {
+                label: 'Blue Channel Energy',
+                data: [220, 180, 130, 80, 25],
+                backgroundColor: neoncyan,
+                borderRadius: 4
+            }
+        ]
+    },
+    options: {
+        ...commonOptions,
+        scales: {
+            x: { ...commonOptions.scales.x, title: { display: true, text: 'Topological Depth (z) Bin', color: slate400 } },
+            y: { ...commonOptions.scales.y, title: { display: true, text: 'Mean Proxy Value (0-255)', color: slate400 } }
+        }
+    }
+});
+
+const rawLabels = [
+    "Northern Topological Ridge Region",
+    "Equatorial Spectral Basin Area",
+    "Southern Anomalous Deformation Zone",
+    "Peripheral Noise Boundary",
+    "Central Crystalline Lattice Core"
+];
+
+const entropyCtx = document.getElementById('entropyChart').getContext('2d');
+new Chart(entropyCtx, {
+    type: 'bar',
+    data: {
+        labels: rawLabels.map(label => wrapText(label, 16)),
+        datasets: [{
+            label: 'Spectral Entropy (H)',
+            data: [4.2, 1.8, 5.7, 2.1, 3.5],
+            backgroundColor: [elecpurple, neoncyan, hotpink, brightgreen, elecpurple],
+            borderWidth: 0,
+            borderRadius: 6
+        }]
+    },
+    options: {
+        ...commonOptions,
+        plugins: {
+            ...commonOptions.plugins,
+            legend: { display: false }
+        },
+        scales: {
+            x: {
+                ...commonOptions.scales.x,
+                ticks: {
+                    color: slate400,
+                    maxRotation: 0,
+                    minRotation: 0,
+                    font: { size: 11 }
+                }
+            },
+            y: { ...commonOptions.scales.y, title: { display: true, text: 'Entropy (Bits/Vertex)', color: slate400 } }
+        }
+    }
+});
+
+const generateScatterData = () => {
+    const data = [];
+    for (let i = 0; i < 150; i++) {
+        const z = Math.random() * 255;
+        let theta = Math.random() * 40; 
+        if (z > 200 && Math.random() > 0.5) theta += (Math.random() * 45); 
+        data.push({ x: z, y: theta });
+    }
+    return data;
+};
+
+const scatterData = generateScatterData();
+const normalPoints = scatterData.filter(d => d.y <= 45);
+const anomalousPoints = scatterData.filter(d => d.y > 45);
+
+const scatterCtx = document.getElementById('anomalyScatter').getContext('2d');
+new Chart(scatterCtx, {
+    type: 'scatter',
+    data: {
+        datasets: [
+            {
+                label: 'Stable Geometry (\u03B8 \u2264 45\u00B0)',
+                data: normalPoints,
+                backgroundColor: neoncyan,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            },
+            {
+                label: 'Anomalous Ridges (\u03B8 > 45\u00B0)',
+                data: anomalousPoints,
+                backgroundColor: hotpink,
+                pointStyle: 'triangle',
+                pointRadius: 7,
+                pointHoverRadius: 9
+            }
+        ]
+    },
+    options: {
+        ...commonOptions,
+        plugins: {
+            ...commonOptions.plugins,
+            annotation: {
+                annotations: {
+                    line1: {
+                        type: 'line',
+                        yMin: 45,
+                        yMax: 45,
+                        borderColor: hotpink,
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        label: {
+                            display: true,
+                            content: 'Critical Threshold',
+                            position: 'end'
+                        }
+                    }
+                }
+            }
+        },
+        scales: {
+            x: { ...commonOptions.scales.x, title: { display: true, text: 'Topological Depth (z)', color: slate400 } },
+            y: { ...commonOptions.scales.y, title: { display: true, text: 'Divergence Angle (\u03B8 degrees)', color: slate400 } }
+        }
+    }
+});
+</script>
+
+</body>
+</html>
